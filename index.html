@@ -1191,8 +1191,8 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
       adminYear=new Date().getFullYear(), adminMonth=new Date().getMonth(),
       shadowYear=new Date().getFullYear(), shadowMonth=new Date().getMonth();
 
-  function getTodayStr(){ const d=new Date(); return d.toISOString().slice(0,10); }
-  function getTomorrowStr(){ const d=new Date(); d.setDate(d.getDate()+1); return d.toISOString().slice(0,10); }
+  function getTodayStr(){ const d=new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+  function getTomorrowStr(){ const d=new Date(); d.setDate(d.getDate()+1); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
   function showFeedback(msg,isError=true){
     const fb=document.getElementById('formFeedback');
     fb.textContent=msg; fb.className='form-feedback '+(isError?'error':'success'); fb.style.display='block';
@@ -2364,7 +2364,7 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
     applyLang(CUR_LANG);
   }
 
-  const APP_VERSION='12.11';
+  const APP_VERSION='12.13';
   function cleanNtfyTopic(v){
     return String(v||'').trim()
       .replace(/^https?:\/\/[^/]+\//i,'')
@@ -2717,16 +2717,16 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
 
   function recordHtml(b){
     const vis=FC('visibleFields'), lab=FC('fieldLabels');
-    let h='<p><strong>日期：</strong>'+(b.date||'')+(b.time?(' '+b.time):'')+'</p>';
-    if(vis.name)        h+='<p><strong>'+(lab.name||'姓名')+'：</strong>'+(b.name||'')+'</p>';
-    if(vis.email)       h+='<p><strong>'+(lab.email||'Email')+'：</strong>'+(b.email||'')+'</p>';
-    if(vis.gender)      h+='<p><strong>'+(lab.gender||'性別')+'：</strong>'+(b.gender||'')+'</p>';
-    if(vis.service)     h+='<p><strong>'+(lab.service||'服務項目')+'：</strong>'+(b.service||'')+'</p>';
+    let h='<p><strong>日期：</strong>'+escHtml(b.date||'')+(b.time?(' '+escHtml(b.time)):'')+'</p>';
+    if(vis.name)        h+='<p><strong>'+escHtml(lab.name||'姓名')+'：</strong>'+escHtml(b.name||'')+'</p>';
+    if(vis.email)       h+='<p><strong>'+escHtml(lab.email||'Email')+'：</strong>'+escHtml(b.email||'')+'</p>';
+    if(vis.gender)      h+='<p><strong>'+escHtml(lab.gender||'性別')+'：</strong>'+escHtml(b.gender||'')+'</p>';
+    if(vis.service)     h+='<p><strong>'+escHtml(lab.service||'服務項目')+'：</strong>'+escHtml(b.service||'')+'</p>';
     if(vis.voucherCode){
       if(b.voucherKind==='v20') h+='<p><strong>優惠券：</strong>$20 優惠券</p>';
-      else if(b.voucherCode) h+='<p><strong>'+(lab.voucherCode||'優惠券號碼')+'：</strong>'+b.voucherCode+'</p>';
+      else if(b.voucherCode) h+='<p><strong>'+escHtml(lab.voucherCode||'優惠券號碼')+'：</strong>'+escHtml(b.voucherCode)+'</p>';
     }
-    if(vis.phone)       h+='<p><strong>'+(lab.phone||'電話號碼')+'：</strong>'+(b.phone||'')+'</p>';
+    if(vis.phone)       h+='<p><strong>'+escHtml(lab.phone||'電話號碼')+'：</strong>'+escHtml(b.phone||'')+'</p>';
     return h;
   }
 
@@ -2751,7 +2751,7 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
           let hit=null;
           snap.forEach(function(doc){
             const d=doc.data();
-            if((d.status||'')==='pending' && (d.type||'normal')===myType && String(d[p.k]||'').trim().toLowerCase()===p.v.toLowerCase()) hit=d;
+            if(['pending','processing'].indexOf(d.status||'pending')>=0 && (d.type||'normal')===myType && String(d[p.k]||'').trim().toLowerCase()===p.v.toLowerCase()) hit=d;
           });
           return hit?('已有相同'+p.label+'（'+p.v+'）的未完成預約，不能重複提交'):'';
         })
@@ -3219,15 +3219,14 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
     list.forEach(b=>{
       h+='<tr>';
       if(opts.scope) h+=`<td><input type="checkbox" class="batch-chk" data-scope="${opts.scope}" data-id="${b.id}"></td>`;
-      if(rec.email) h+=`<td>${b.email||''}</td>`;
-      if(rec.name) h+=`<td>${b.name||''}</td>`;
+      if(rec.email) h+=`<td>${escHtml(b.email||'')}</td>`;
+      if(rec.name) h+=`<td>${escHtml(b.name||'')}</td>`;
       if(rec.gender) h+=`<td>${escHtml(optLabel(b.gender)||'')}</td>`;
       if(rec.service) h+=`<td>${escHtml(optLabel(b.service)||'')}</td>`;
-      if(rec.voucherCode) h+=`<td>${b.voucherCode||''}</td>`;
-      if(rec.phone) h+=`<td>${b.phone||''}</td>`;
-      if(rec.barber) h+=`<td>${b.barber||''}</td>`;
-      if(rec.phone) h+=`<td>${b.phone||''}</td>`;
-      h+=`<td>${b.date||''}</td><td>${b.time||''}</td>`;
+      if(rec.voucherCode) h+=`<td>${escHtml(b.voucherCode||'')}</td>`;
+      if(rec.phone) h+=`<td>${escHtml(b.phone||'')}</td>`;
+      if(rec.barber) h+=`<td>${escHtml(b.barber||'')}</td>`;
+      h+=`<td>${escHtml(b.date||'')}</td><td>${escHtml(b.time||'')}</td>`;
       if(opts.action){
         let acts='';
         if(opts.complete) acts+=`<button class="action-btn complete-btn" data-id="${b.id}">完成</button>`;
@@ -3568,6 +3567,7 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
     if(vis.gender&&req.gender&&!fieldVal('gender')) return {f:'gender',msg:'請選擇性別'};
     if(vis.service&&req.service&&!fieldVal('service')) return {f:'service',msg:'請選擇服務項目'};
     const src=getVoucherSource();
+    if(vis.voucherCode&&req.voucherCode&&src==='none') return {f:'voucherCode',msg:'請選擇優惠券（傳單或 $20 優惠券）'};
     if(src==='flyer'&&vis.voucherCode&&req.voucherCode&&!fieldVal('voucherCode')) return {f:'voucherCode',msg:'請填寫優惠券號碼'};
     if(vis.phone&&req.phone&&!fieldVal('phone')) return {f:'phone',msg:'請填寫電話號碼'};
     if(src==='flyer'&&vis.voucherCode&&fieldVal('voucherCode')){

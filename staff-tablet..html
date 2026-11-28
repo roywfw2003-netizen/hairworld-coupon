@@ -136,7 +136,7 @@ body.dark[data-hwbg="2"] .staff-container{background:rgba(18,21,26,var(--hw-surf
 </head>
 <body>
 <div class="staff-container">
-  <h1><i class="fa-solid fa-scissors"></i> Hair World 員工工作台 <span class="ver">iPad版 v11.2</span><span class="edit-mode-badge" id="editModeBadge">編輯模式已啟用</span><button type="button" id="themeToggle" class="theme-toggle">夜間模式</button></h1>
+  <h1><i class="fa-solid fa-scissors"></i> Hair World 員工工作台 <span class="ver">iPad版 v11.6</span><span class="edit-mode-badge" id="editModeBadge">編輯模式已啟用</span><button type="button" id="themeToggle" class="theme-toggle">夜間模式</button></h1>
 
   <div class="edit-section">
     <div style="display:flex;align-items:center;gap:10px;">
@@ -234,7 +234,7 @@ body.dark[data-hwbg="2"] .staff-container{background:rgba(18,21,26,var(--hw-surf
   };
   let staffEditMode=false;
 
-  function getTodayStr(){ const d=new Date(); return d.toISOString().slice(0,10); }
+  function getTodayStr(){ const d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
   function normalizeType(t){ return t==='student'?'normal':(t||'normal'); }
 
   /* ===== Google Sheets 同步（Apps Script Web App） ===== */
@@ -395,9 +395,10 @@ body.dark[data-hwbg="2"] .staff-container{background:rgba(18,21,26,var(--hw-surf
     return config.barbers.map(x=>`<button type="button" class="barber-chip" data-booking="${b.id}" data-value="${x}">${x}</button>`).join('');
   }
 
+  function escHtml(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function infoHtml(b,icon){
-    return `<div class="record-info"><span class="time">${b.time||''}</span> ${icon} ${b.name||''} ${b.gender||''}／${b.service||''}
-      <br><span class="sub">${b.email||'（無 Email）'}</span></div>`;
+    return `<div class="record-info"><span class="time">${escHtml(b.time||'')}</span> ${escHtml(icon)} ${escHtml(b.name||'')} ${escHtml(b.gender||'')}／${escHtml(b.service||'')}
+      <br><span class="sub">${escHtml(b.email||'（無 Email）')}</span></div>`;
   }
 
   async function renderStaffPage(dateStr){

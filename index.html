@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Hair World 預約系統 v12.24：管理員頂部「正在更新」按鈕（即時暫停客人預約）、中英文維護提示、原有 00:00–03:00 維護暫停、共用底部、Sheet 寫入佇列自動重試、預約 JSON 備份、員工 walk-in 不計網上名額、設定空白稽核、中英文切換固定顯示。 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
@@ -340,9 +341,9 @@ body.dark .lang-table td.lang-zh{color:#E8EAED}
 
 
 <style>
-.hw-brand{justify-content:space-between;gap:10px;flex-wrap:nowrap;padding-left:6px}
+.hw-brand{justify-content:space-between;gap:10px;flex-wrap:wrap;padding-left:6px;position:relative;z-index:20}
 .hw-brand-left{display:flex;align-items:center;gap:8px;min-width:0}
-.hw-brand-right{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.hw-brand-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0}
 .hw-topbtn{margin-left:0!important;height:36px;padding:0 14px;border-radius:18px;font-size:13px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 .hw-lockbtn{margin:0;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:18px;border:1.5px solid #FFB985;background:#fff;color:#B04400;cursor:pointer}
 body.dark .hw-lockbtn{background:#1A1F26;color:#E8EAED;border-color:#2F353D}
@@ -404,7 +405,6 @@ body.dark .my-hint{color:#FFB27F}
 #stepStub{margin:14px 0 4px;padding:18px;border-radius:22px;background:#FFF2E3;border:1px solid #FFB985;color:#B04400;font-size:14px;line-height:1.7}
 body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
 </style>
-</style>
 </head>
 <body>
 <script data-no-i18n>try{if((localStorage.getItem('hwThemeMode')||'dark')==='dark'){document.documentElement.classList.add('dark-root');document.body.classList.add('dark');}}catch(e){}</script>
@@ -420,6 +420,9 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
 
   <!-- ===== 客人預約頁 ===== -->
   <div id="bookingPage" class="page">
+    <div id="maintenanceBanner" style="display:none;background:#FFF0E0;border:1px solid #F2A65A;color:#8A3A2A;border-radius:18px;padding:10px 12px;margin:0 0 10px;font-size:13px;line-height:1.6;font-weight:600;">
+      🛠 <span id="maintenanceBannerText">系統每日 <b>00:00–03:00</b> 為更新維護時段，暫停接受預約，請於 <b>03:00</b> 後再試。</span>
+    </div>
     <form id="bookingForm">
       <div class="top-refresh-row" style="display:flex;justify-content:flex-end;margin:2px 0 8px;">
         <button type="button" class="btn-small" id="refreshGuestSlots" style="width:auto;font-size:12px;padding:6px 12px;">🔄 更新預約時間</button>
@@ -496,10 +499,7 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
 
       <div id="confirmBoxesContainer"></div>
 
-      <div class="social-links">
-        <a id="igLink" href="https://www.instagram.com/hair_world_hk?igsh=MWltN3c0Y2NsYjlydA%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" class="social-link"><svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#FEDA75"/><stop offset="28%" stop-color="#FA7E1E"/><stop offset="55%" stop-color="#D62976"/><stop offset="80%" stop-color="#962FBF"/><stop offset="100%" stop-color="#4F5BD5"/></linearGradient></defs><path fill="url(#igGrad)" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg> Instagram</a>
-        <a id="mapLink" href="https://maps.app.goo.gl/zFbMRrseW1Eaf5KcA?g_st=ic" target="_blank" rel="noopener noreferrer" class="social-link"><svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="gmGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EA4335"/><stop offset="38%" stop-color="#FBBC04"/><stop offset="70%" stop-color="#34A853"/><stop offset="100%" stop-color="#4285F4"/></linearGradient></defs><path fill="url(#gmGrad)" d="M19.527 4.799c1.212 2.608.937 5.678-.405 8.173-1.101 2.047-2.744 3.74-4.098 5.614-.619.858-1.244 1.75-1.669 2.727-.141.325-.263.658-.383.992-.121.333-.224.673-.34 1.008-.109.314-.236.684-.627.687h-.007c-.466-.001-.579-.53-.695-.887-.284-.874-.581-1.713-1.019-2.525-.51-.944-1.145-1.817-1.79-2.671L19.527 4.799zM8.545 7.705l-3.959 4.707c.724 1.54 1.821 2.863 2.871 4.18.247.31.494.622.737.936l4.984-5.925-.029.01c-1.741.601-3.691-.291-4.392-1.987a3.377 3.377 0 0 1-.209-.716c-.063-.437-.077-.761-.004-1.198l.001-.007zM5.492 3.149l-.003.004c-1.947 2.466-2.281 5.88-1.117 8.77l4.785-5.689-.058-.05-3.607-3.035zM14.661.436l-3.838 4.563a.295.295 0 0 1 .027-.01c1.6-.551 3.403.15 4.22 1.626.176.319.323.683.377 1.045.068.446.085.773.012 1.22l-.003.016 3.836-4.561A8.382 8.382 0 0 0 14.67.439l-.009-.003zM9.466 5.868L14.162.285l-.047-.012A8.31 8.31 0 0 0 11.986 0a8.439 8.439 0 0 0-6.169 2.766l-.016.018 3.665 3.084z"/></svg> 井財街店</a>
-      </div>
+      
 
       <div id="captchaContainer" style="display:none;margin-bottom:18px;">
         <div class="captcha-group"><span id="captchaQuestion"></span><input type="number" id="captchaAnswer" placeholder="輸入答案" min="0"></div>
@@ -508,22 +508,36 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
       <div id="formFeedback" class="form-feedback"></div>
       <div id="studentInfoArea" class="info-card" style="display:none;"><h4>我的預約記錄</h4><div id="studentInfoContent"></div></div>
       <button type="button" class="btn btn-secondary hidden" id="modifyBookingBtn">修改我的預約</button>
-      <div id="bookingNoticeArea" class="footer-note" style="margin-top:15px;"><p><strong>預約須知</strong></p><div id="bookingNoticeContent"></div></div>
+      
+      </div><!-- /step3 -->
       </div><!-- /stepsLater -->
       <div id="stepNav"><button type="button" id="nextStepBtn">下一頁 →</button></div>
     </form>
+<div id="commonFooter" style="margin-top:20px;">
+<div class="social-links">
+        <a id="igLink" href="https://www.instagram.com/hair_world_hk?igsh=MWltN3c0Y2NsYjlydA%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" class="social-link"><svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#FEDA75"/><stop offset="28%" stop-color="#FA7E1E"/><stop offset="55%" stop-color="#D62976"/><stop offset="80%" stop-color="#962FBF"/><stop offset="100%" stop-color="#4F5BD5"/></linearGradient></defs><path fill="url(#igGrad)" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg> Instagram</a>
+        <a id="mapLink" href="https://maps.app.goo.gl/zFbMRrseW1Eaf5KcA?g_st=ic" target="_blank" rel="noopener noreferrer" class="social-link"><svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="gmGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EA4335"/><stop offset="38%" stop-color="#FBBC04"/><stop offset="70%" stop-color="#34A853"/><stop offset="100%" stop-color="#4285F4"/></linearGradient></defs><path fill="url(#gmGrad)" d="M19.527 4.799c1.212 2.608.937 5.678-.405 8.173-1.101 2.047-2.744 3.74-4.098 5.614-.619.858-1.244 1.75-1.669 2.727-.141.325-.263.658-.383.992-.121.333-.224.673-.34 1.008-.109.314-.236.684-.627.687h-.007c-.466-.001-.579-.53-.695-.887-.284-.874-.581-1.713-1.019-2.525-.51-.944-1.145-1.817-1.79-2.671L19.527 4.799zM8.545 7.705l-3.959 4.707c.724 1.54 1.821 2.863 2.871 4.18.247.31.494.622.737.936l4.984-5.925-.029.01c-1.741.601-3.691-.291-4.392-1.987a3.377 3.377 0 0 1-.209-.716c-.063-.437-.077-.761-.004-1.198l.001-.007zM5.492 3.149l-.003.004c-1.947 2.466-2.281 5.88-1.117 8.77l4.785-5.689-.058-.05-3.607-3.035zM14.661.436l-3.838 4.563a.295.295 0 0 1 .027-.01c1.6-.551 3.403.15 4.22 1.626.176.319.323.683.377 1.045.068.446.085.773.012 1.22l-.003.016 3.836-4.561A8.382 8.382 0 0 0 14.67.439l-.009-.003zM9.466 5.868L14.162.285l-.047-.012A8.31 8.31 0 0 0 11.986 0a8.439 8.439 0 0 0-6.169 2.766l-.016.018 3.665 3.084z"/></svg> 井財街店</a>
+      </div>
+<div id="bookingNoticeArea" class="footer-note" style="margin-top:15px;"><p><strong id="bookingNoticeTitle">預約須知</strong></p><div id="bookingNoticeContent">• 每位客人只可有一個有效預約。<br>• 預約時間前2小時內無法修改或取消。<br>• 預約只是分散人流，必須按照店舖人數排隊。</div>
+        <div id="bookingDisclaimer" style="margin-top:8px;padding-top:8px;border-top:1px dashed #E0B4A8;font-size:13px;color:#8A3A2A;line-height:1.7;">
+          • 優惠券不可兌換現金、不可找續，逾期或損毀無效。<br>
+          • 本店保留預約、優惠及最終安排的最終決定權。
+        </div>
+      </div>
+</div>
     <div id="stepStub" class="hidden"></div>
     <div id="myPanel" class="my-overlay hidden">
       <div class="my-card">
         <div class="my-head"><h3>我的預約</h3><button type="button" class="my-close" id="myClose">✕</button></div>
-        <div class="my-hint">輸入預約時使用的 Email，即可查回未完成的預約，亦可取消後重新預約。</div>
-        <div class="my-row"><input type="email" id="myEmail" placeholder="example@mail.com"><button type="button" class="btn-small" id="myQueryBtn">查詢</button></div>
+        <div class="my-hint" id="myBookingsHint">輸入預約時使用的 Email，以及該次預約的優惠券號碼（例如 <b>1</b>、<b>1092</b> 或 <b>A1092</b>），才可查回未完成的預約及取消。格式：<b>roy@yahoo.com 1</b></div>
+        <div class="my-row"><input type="email" id="myEmail" placeholder="example@mail.com"></div>
+        <div class="my-row" style="margin-top:0;"><input type="text" id="myCode" maxlength="12" placeholder="券號，例 1、1092" style="max-width:190px;"><button type="button" class="btn-small" id="myQueryBtn">查詢</button></div>
         <div id="myMsg" class="my-msg"></div>
         <div id="myResult"></div>
       </div>
     </div>
 
-    <div style="text-align:center;font-size:12px;color:#8A6A50;font-weight:600;margin-top:20px;padding-top:10px;border-top:1px dashed #FFD8B2;" id="appVersionBar"><span id="appVerLabel">版本 19.0（一般預約版）</span></div>
+    <div style="text-align:center;font-size:12px;color:#8A6A50;font-weight:600;margin-top:20px;padding-top:10px;border-top:1px dashed #FFD8B2;" id="appVersionBar"><span id="appVerLabel">版本 12.24（一般預約版）</span></div>
     <div class="divider"></div>
     <div id="pwdPanel" class="my-overlay hidden">
       <div class="my-card">
@@ -542,6 +556,17 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
 
   <!-- ===== 管理員月曆頁 ===== -->
   <div id="calendarPage" class="page hidden">
+    <div id="adminMaintenanceBar" style="position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#FFF7EE;border:2px solid #FFB985;border-radius:18px;padding:12px 14px;margin:0 0 12px;box-shadow:0 6px 18px rgba(120,60,0,.12);">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 220px;">
+        <span id="adminMaintenanceDot" style="width:12px;height:12px;border-radius:50%;background:#2E7D32;flex:0 0 auto;box-shadow:0 0 0 4px rgba(46,125,50,.12);"></span>
+        <div style="min-width:0;">
+          <div id="adminMaintenanceTitle" style="font-size:15px;font-weight:800;color:#8A3A2A;line-height:1.35;">預約開放中</div>
+          <div id="adminMaintenanceSub" style="font-size:12px;color:#8A6A50;line-height:1.45;margin-top:2px;">客人目前可正常提交預約</div>
+        </div>
+      </div>
+      <button type="button" id="adminMaintenanceBtn" class="btn-small" style="width:auto;margin:0;background:#D32F2F;color:#fff;font-weight:800;white-space:nowrap;padding:9px 14px;">⛔ 開始更新（暫停預約）</button>
+    </div>
+
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
       <button class="btn-small" id="showStatsBtn">統計報表</button>
       <label class="sync-switch"><span>同步主頁</span><input type="checkbox" id="syncMainCalendar" checked></label>
@@ -713,7 +738,22 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
             Sheet 沒有的預約會消失，且無法復原。只影響預約、時段；其他設定完全不動。
           </div>
           <button class="btn-small" id="gSheetAuthoritativeBtn" style="margin:10px 0 0;background:#B3261E;color:#fff;border-color:#B3261E;">同步 Google Sheet（以 Sheet 為準）</button>
+          <button class="btn-small" id="exportBackupBtn" style="margin:8px 0 0;">匯出全部預約備份（JSON）</button>
+          <div style="color:#8A3A2A;font-size:12px;margin-top:4px;">更新系統、改資料或按「以 Sheet 為準」前，請先按此匯出備份。</div>
           <div style="color:#8A3A2A;font-size:12px;margin-top:8px;" id="gsSyncResult"></div>
+
+          <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #E0B4A8;">
+            <div style="font-weight:700;color:#8A3A2A;">Sheet 寫入差異檢查</div>
+            <div style="font-size:12px;color:#8A3A2A;margin-top:4px;line-height:1.6;">
+              比對系統預約與 Sheet 現有資料，列出「系統有、Sheet 沒有」的預約，即同步可能失敗的記錄。<br>
+              如果你曾在 Sheet 手動刪除預約，會顯示大量缺少，屬正常，不是程式錯誤。
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button class="btn-small" id="checkSheetDiffBtn" style="margin:0;">檢查 Sheet 差異</button>
+              <button class="btn-small" id="repushMissingBtn" style="margin:0;">補寫入缺少預約</button>
+            </div>
+            <div style="color:#8A3A2A;font-size:12px;margin-top:8px;line-height:1.6;" id="sheetDiffResult">尚未檢查。</div>
+          </div>
         </div>
         <div class="form-group" style="margin-top:10px;">
           <label>本機裝置 ID（貼進 firestore.rules 的 adminUid 白名單）</label>
@@ -735,7 +775,20 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
           <label>地圖連結</label>
           <input type="text" id="mapUrl" placeholder="https://maps.app.goo.gl/...">
         </div>
-        <small style="color:#B45A2A;">留空＝隱藏該按鈕；改完請按「儲存所有設定」</small>
+        <small style="color:#B45A2A;">留空＝使用系統預設連結，不會再隱藏按鈕；改完請按「儲存所有設定」</small>
+      </div>
+    </details>
+
+    <details class="settings-section" id="section-audit">
+      <summary>設定完整性檢查（空白／遺失）</summary>
+      <div class="section-content">
+        <p style="font-size:13px;color:#B45A2A;line-height:1.6;margin:0 0 10px;">
+          逐項對比程式內建的舊有預設文字。只會列出「現在是空白」的項目；你可以勾選想補回的項目，再按下方按鈕寫回雲端。
+        </p>
+        <button type="button" class="btn-small" id="auditConfigBtn" style="width:100%;margin:0 0 10px;">檢查空白設定</button>
+        <div id="configAuditResult" style="font-size:13px;color:#8A3A2A;line-height:1.7;"></div>
+        <div id="configAuditList"></div>
+        <button type="button" class="btn-small" id="repairConfigBtn" style="display:none;width:100%;margin-top:10px;background:#B3261E;color:#fff;border-color:#B3261E;">補回勾選的預設內容</button>
       </div>
     </details>
 
@@ -1171,8 +1224,13 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
     fieldOrder:["email","voucherCode","gender","service","name","phone"],
     confirmBoxes:[{label:"確定已截圖預約記錄",note:"",labelEn:"I have screenshotted my booking record",noteEn:""},{label:"我已準時到店",note:"(請準時到達，逾時可能需重新輪候)",labelEn:"I will arrive on time",noteEn:"(Please arrive on time; arriving late may mean re-queuing)"}],
     voucherConfirmBoxes:[{label:"確定已使用優惠券預約",note:"",labelEn:"I am booking with my $20 voucher",noteEn:""},{label:"我已準備好出示優惠券核對",note:"(需出示優惠券核對)",labelEn:"I am ready to show my voucher",noteEn:"(Voucher must be shown for checking)"}],
-    showInRecords:{email:true,name:true,gender:true,service:true,barber:true,voucherCode:true,phone:true}
+    showInRecords:{email:true,name:true,gender:true,service:true,barber:true,voucherCode:true,phone:true},
+    maintenanceLock:false,
+    maintenanceMessageZh:"系統正在更新，維護中，請晚點再預約。",
+    maintenanceMessageEn:"System update in progress. Booking is paused. Please try again later."
   };
+  const DEFAULT_CONFIG=JSON.parse(JSON.stringify(config));
+  let CONFIG_READY=false;
   if(VARIANT==='voucher'){
     config.voucherVisibleFields={email:true,name:true,gender:true,service:true,voucherCode:false,phone:true};
     config.voucherRequiredFields={email:true,name:true,gender:true,service:true,voucherCode:false,phone:false};
@@ -1193,6 +1251,85 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
 
   function getTodayStr(){ const d=new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
   function getTomorrowStr(){ const d=new Date(); d.setDate(d.getDate()+1); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+  function hkMinutesNow(){
+    try{
+      const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Hong_Kong',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
+      const h=Number((parts.find(function(p){return p.type==='hour';})||{}).value||0);
+      const m=Number((parts.find(function(p){return p.type==='minute';})||{}).value||0);
+      return h*60+m;
+    }catch(e){ const d=new Date(); return d.getHours()*60+d.getMinutes(); }
+  }
+  let MANUAL_MAINTENANCE=false;
+  let MANUAL_MAINTENANCE_AT=null;
+  let adminMaintPending=false, adminMaintTimer=null;
+  const MAINT_ZH_DEFAULT='系統正在更新，維護中，請晚點再預約。';
+  const MAINT_EN_DEFAULT='System update in progress. Booking is paused. Please try again later.';
+  function inMaintenanceWindow(){ const m=hkMinutesNow(); return m>=0&&m<180; }
+  function isBookingPaused(){ return !!MANUAL_MAINTENANCE || inMaintenanceWindow(); }
+  function manualMaintenanceText(){
+    if(CUR_LANG==='en') return (config&&config.maintenanceMessageEn)||MAINT_EN_DEFAULT;
+    return (config&&config.maintenanceMessageZh)||MAINT_ZH_DEFAULT;
+  }
+  function maintenanceBannerHtml(){
+    if(MANUAL_MAINTENANCE){
+      if(CUR_LANG==='en') return '🛠 <b>System update in progress.</b> Booking is temporarily paused. Please try again later.';
+      return '🛠 <b>系統正在更新，維護中。</b>請晚點再預約。';
+    }
+    return (CUR_LANG==='en')
+      ? 'Daily <b>00:00–03:00</b> maintenance: booking submissions are paused. Please try again after <b>03:00</b>.'
+      : '系統每日 <b>00:00–03:00</b> 為更新維護時段，暫停接受預約，請於 <b>03:00</b> 後再試。';
+  }
+  function maintenanceGuestMessage(){
+    if(MANUAL_MAINTENANCE) return manualMaintenanceText();
+    return (CUR_LANG==='en')
+      ? 'Daily 00:00–03:00 maintenance: booking submissions are paused. Please try again after 03:00.'
+      : '系統每日 00:00–03:00 為更新維護時段，暫停接受預約，請於 03:00 後再試。';
+  }
+  function renderAdminMaintenanceBar(){
+    const bar=document.getElementById('adminMaintenanceBar');
+    const dot=document.getElementById('adminMaintenanceDot');
+    const title=document.getElementById('adminMaintenanceTitle');
+    const sub=document.getElementById('adminMaintenanceSub');
+    const btn=document.getElementById('adminMaintenanceBtn');
+    if(!bar||!btn) return;
+    const on=!!MANUAL_MAINTENANCE;
+    const en=(CUR_LANG==='en');
+    bar.style.background=on?'#FFE8E5':'#FFF7EE';
+    bar.style.borderColor=on?'#E53935':'#FFB985';
+    if(dot) dot.style.background=on?'#E53935':'#2E7D32';
+    if(title){
+      title.style.color=on?'#B3261E':'#8A3A2A';
+      title.textContent=on
+        ? (en?'Updating: bookings paused':'正在更新：已暫停預約')
+        : (en?'Bookings open':'預約開放中');
+    }
+    if(sub){
+      sub.textContent=on
+        ? (en?'Guests cannot submit bookings now; the maintenance notice is shown.':'客人目前不能提交預約，會看到維護提示。')
+        : (adminMaintPending
+          ? (en?'Press the button again within 5 seconds to confirm.':'請在 5 秒內再按一次確認。')
+          : (en?'Guests can submit bookings normally.':'客人目前可正常提交預約'));
+    }
+    btn.style.background=on?'#2E7D32':(adminMaintPending?'#B3261E':'#D32F2F');
+    btn.textContent=on
+      ? (en?'✅ Finish update (resume bookings)':'✅ 完成更新（恢復預約）')
+      : (adminMaintPending
+        ? (en?'⚠️ Press again to confirm pause':'⚠️ 再按一次確認暫停')
+        : (en?'⛔ Start update (pause bookings)':'⛔ 開始更新（暫停預約）'));
+  }
+  function refreshMaintenanceBanner(){
+    const el=document.getElementById('maintenanceBanner');
+    if(el){
+      const active=isBookingPaused();
+      el.style.display=active?'block':'none';
+      if(active){
+        const m=document.getElementById('maintenanceBannerText');
+        if(m) m.innerHTML=maintenanceBannerHtml();
+      }
+    }
+    try{ refreshFixedTexts(); }catch(e){}
+    try{ renderAdminMaintenanceBar(); }catch(e){}
+  }
   function showFeedback(msg,isError=true){
     const fb=document.getElementById('formFeedback');
     fb.textContent=msg; fb.className='form-feedback '+(isError?'error':'success'); fb.style.display='block';
@@ -1211,10 +1348,52 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
 
   /* ===== Google Sheets 同步（Apps Script Web App） ===== */
   function gsUrl(){ return (config.googleSheetUrl||'').trim(); }
-  function gsPost(payload){
+  const SHEET_QUEUE_KEY='hwSheetQueueV1';
+  function sheetQueueRead(){
+    try{ const q=JSON.parse(localStorage.getItem(SHEET_QUEUE_KEY)||'[]'); return Array.isArray(q)?q.filter(function(x){return x&&x.payload&&x.id;}):[]; }catch(e){ return []; }
+  }
+  function sheetQueueWrite(q){
+    try{ localStorage.setItem(SHEET_QUEUE_KEY,JSON.stringify((q||[]).slice(-100))); }catch(e){}
+  }
+  function sheetQueuePut(payload){
+    if(!payload||payload.action!=='upsert'||!payload.record||!payload.record.id) return;
+    const id=String(payload.record.id);
+    const q=sheetQueueRead().filter(function(x){ return String(x.id)!==id; });
+    q.push({id:id,payload:payload,ts:Date.now(),tries:0});
+    sheetQueueWrite(q);
+  }
+  function sheetQueueRemove(id){ sheetQueueWrite(sheetQueueRead().filter(function(x){ return String(x.id)!==String(id); })); }
+  function sheetQueueClear(){ try{ localStorage.removeItem(SHEET_QUEUE_KEY); }catch(e){} }
+  function gsSendRaw(payload){
     const u=gsUrl(); if(!u) return;
     payload.token=GS_TOKEN;
     try{ fetch(u,{method:'POST',body:JSON.stringify(payload),headers:{'Content-Type':'text/plain;charset=utf-8'}}).catch(function(){}); }catch(e){}
+  }
+  function gsPost(payload){
+    if(!payload) return;
+    if(payload.action==='upsert') sheetQueuePut(payload);
+    if(payload.action==='delete'&&payload.id) sheetQueueRemove(payload.id);
+    gsSendRaw(payload);
+  }
+  async function flushSheetQueue(){
+    const q=sheetQueueRead(); if(!q.length||!navigator.onLine) return;
+    const batch=q.slice(0,10);
+    batch.forEach(function(x){ x.tries=(x.tries||0)+1; gsSendRaw(x.payload); });
+    sheetQueueWrite(q);
+    await new Promise(function(r){ setTimeout(r,2500); });
+    let list=null;
+    try{ list=await waitSheetRows(30000); }catch(e){}
+    if(!list||!list.ok) return;
+    const ids={};
+    (list.rowsData||[]).forEach(function(r){ if(r&&r.id) ids[String(r.id)]=1; });
+    const remain=q.filter(function(x){
+      return !ids[String(x.id)] && (x.tries||0)<3 && (Date.now()-(x.ts||0))<2*60*60*1000;
+    });
+    if(remain.length!==q.length) sheetQueueWrite(remain);
+  }
+  function startSheetQueueWorker(){
+    setTimeout(function(){ flushSheetQueue().catch(function(){}); },2000);
+    setInterval(function(){ flushSheetQueue().catch(function(){}); },60000);
   }
   /* ===== 密碼：由 Apps Script 驗證，只回傳 ok／session，絕不下載任何密碼 ===== */
   const GS_TOKEN='hw9Kq2Zx-7pLmR4vT';
@@ -1535,8 +1714,10 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
         if(legacyFixed) await updateConfig(config);
         if(data.shadowMarks){ shadowMarks=data.shadowMarks; localStorage.setItem(SHADOW_KEY,JSON.stringify(shadowMarks)); }
         renderStaffOptionSelects();
+        CONFIG_READY=true;
       }else{
         await db.collection("config").doc("settings").set(config);
+        CONFIG_READY=true;
       }
     }catch(e){ console.error('讀取設定失敗',e); }
   }
@@ -1581,7 +1762,7 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
       if(!snap) return {ok:true};
       let devCount=0, emailCount=0;
       const myType=forcedType||((typeof VARIANT!=='undefined'&&VARIANT==='voucher')?'voucher':'normal');
-      snap.forEach(doc=>{ const x=doc.data(); if(x.status==='cancelled') return;
+      snap.forEach(doc=>{ const x=doc.data(); if(x.status==='cancelled') return; if(x.source==='walkin') return;
         if((x.type||'normal')!==myType) return;
         if(x.deviceId===deviceId) devCount++;
         if(email && String(x.email||'').toLowerCase()===String(email).toLowerCase()) emailCount++;
@@ -1713,6 +1894,7 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
   });
 
   async function createBooking(booking,type){
+    if(isBookingPaused()) return {success:false,error:'maintenance'};
     try{
       const slotRef=db.collection("slots").doc(`${booking.date}_${booking.time}`);
       const dayRef=db.collection("daySlots").doc(booking.date);
@@ -1799,8 +1981,8 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
   function applySocialLinks(){
     const ig=document.getElementById('igLink'), map=document.getElementById('mapLink');
     const iu=(config.instagramUrl||'').trim(), mu=(config.mapUrl||'').trim();
-    if(ig){ if(iu){ ig.href=iu; ig.style.display=''; } else { ig.style.display='none'; } }
-    if(map){ if(mu){ map.href=mu; map.style.display=''; } else { map.style.display='none'; } }
+    if(ig){ if(iu) ig.href=iu; ig.style.display=''; }
+    if(map){ if(mu) map.href=mu; map.style.display=''; }
   }
 
   let ADMIN_MODE=false;
@@ -1912,7 +2094,7 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
 "提交後系統需要約5秒處理，請稍候。若多人同時預約同一時段，以成功提交者為準，其他人需重新選擇時間。": "After submitting, the system needs about 5 seconds. If several people pick the same slot, whoever submits successfully gets it; others must choose another time.",
 "井財街店": "Shop location",
 "提交預約": "Submit booking",
-"我的預約記錄": "My booking",
+"我的預約記錄": "My bookings",
 "修改我的預約": "Modify my booking",
 "預約須知": "Booking notes",
 "@vison 11.0（一般預約版）": "@vison 11.0 (Standard)",
@@ -2199,7 +2381,49 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
 "密碼已寫入 Google Sheets「設定」分頁，所有裝置即時生效": "Password saved to the \"設定\" sheet in Google Sheets and applies to all devices immediately",
 "密碼更新失敗：請確認 Apps Script 已更新並重新部署": "Password update failed: make sure Apps Script is updated and redeployed",
 "編輯模式已啟用": "Edit mode enabled",
-"準備中...": "Preparing..."
+"準備中...": "Preparing...",
+"🔄 更新預約時間": "🔄 Refresh booking times",
+"步驟 1／3　填寫個人資料": "Step 1/3  Personal details",
+"步驟 2／3　選擇日期與時間": "Step 2/3  Choose date & time",
+"步驟 3／3　確認並提交": "Step 3/3  Confirm & submit",
+"我的預約": "My bookings",
+"未選擇": "Not selected",
+"剩餘預約的數": "Remaining bookings",
+"每月 25 號開放下一個月；如看不到新日子，可按頂部「更新預約時間」。": "Next month opens on the 25th. If you cannot see new dates, tap “Refresh booking times” at the top.",
+"← 上一頁": "← Back",
+"下一頁 →": "Next →",
+"← 返回選擇日期／時間": "← Back to date/time",
+"← 返回上一頁": "← Back",
+"查詢": "Search",
+"查詢中…": "Searching…",
+"取消並重新預約": "Cancel and rebook",
+"管理員登入": "Admin login",
+"請輸入密碼": "Enter password",
+"確定": "Confirm",
+"員工登入": "Staff login",
+"版本 {0}（一般預約版）": "Version {0} (Standard)",
+"版本 {0}（優惠券版）": "Version {0} (Voucher)",
+"例如 9123 4567": "e.g. 9123 4567",
+"右下角紅色數字＝該日仍可預約的剩餘名額": "Red number = remaining slots that day",
+"券號，例 1、1092": "Voucher no., e.g. 1, 1092",
+"載入中...": "Loading...",
+"傳單": "Flyer",
+"$20 優惠券": "$20 voucher",
+"可用範圍：": "Available range: ",
+"請選擇": "Please select",
+"請選擇師傅": "Select a barber",
+"管理員尚未設定券號，請稍後再試或聯絡店舖。": "The shop has not set voucher numbers yet. Please try later or contact the shop.",
+"讀取失敗，請稍後再試。": "Loading failed. Please try again later.",
+"找不到未完成的預約。若之前已提交，可能已完成或被取消。": "No unfinished booking found. If you submitted earlier, it may be completed or cancelled.",
+"此預約使用了優惠券，請輸入優惠券號碼（例 A1092 或 1092）。": "This booking used a voucher. Enter the voucher number (e.g. A1092 or 1092).",
+"Email 或優惠券號碼不正確，請核對預約時使用的券號。": "Email or voucher number is incorrect. Check the voucher number used for the booking.",
+"取消預約提醒": "Cancel booking",
+"確定取消": "Confirm cancel",
+"取消後，你只可以預約明天或之後的時間（即日不接受預約）。是否確定取消？": "After cancelling, you can only book tomorrow or later (same-day booking is not accepted). Cancel this booking?",
+"過期預約無法修改，請聯絡店舖": "Past bookings cannot be modified. Please contact the shop.",
+"正在取消，請稍候…": "Cancelling, please wait…",
+"取消失敗，請稍後再試": "Cancellation failed. Please try again later.",
+"取消未成功，請再試一次。": "Cancellation did not go through. Please try again."
 };
   let CUR_LANG = 'zh';
   const LANG_MAP = {};
@@ -2273,8 +2497,8 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
   }
   let LANG_OBS = null;
   function applyLang(mode){
-    const enabled = !(config && config.langEnabled === false);
-    const want = (enabled && mode === 'en') ? 'en' : 'zh';
+    // 語言按鈕固定顯示，避免被設定值或頂部提示遮擋；客人仍可自由切換中英文。
+    const want = (mode === 'en') ? 'en' : 'zh';
     CUR_LANG = want;
     buildLangMap();
     refreshLangContent();
@@ -2283,7 +2507,11 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
     buildLangMap();
     walkLang(document.body, want);
     const btn = document.getElementById('langToggle');
-    if(btn){ btn.style.display = enabled ? 'inline-block' : 'none'; btn.textContent = want === 'en' ? '中文' : 'EN'; }
+    if(btn){ btn.style.display = 'inline-flex'; btn.textContent = want === 'en' ? '中文' : 'EN'; }
+    const v=document.getElementById('appVerLabel');
+    if(v && typeof APP_VERSION!=='undefined') v.textContent = (want==='en')
+      ? ('Version '+APP_VERSION+((VARIANT==='voucher')?' (Voucher)':' (Standard)'))
+      : ('版本 '+APP_VERSION+((VARIANT==='voucher')?'（優惠券版）':'（一般預約版）'));
     if(want === 'en'){
       if(!LANG_OBS){
         LANG_OBS = new MutationObserver(function(muts){
@@ -2364,7 +2592,7 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
     applyLang(CUR_LANG);
   }
 
-  const APP_VERSION='12.13';
+  const APP_VERSION='12.24';
   function cleanNtfyTopic(v){
     return String(v||'').trim()
       .replace(/^https?:\/\/[^/]+\//i,'')
@@ -2416,16 +2644,57 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
   function optLabel(v){
     if(CUR_LANG!=='en'||v===undefined||v===null||v==='') return v;
     const gi=(config.genders||[]).indexOf(v);
-    if(gi>=0 && config.gendersEn && config.gendersEn[gi]) return config.gendersEn[gi];
+    if(gi>=0){
+      const en=(config.gendersEn||[])[gi] || ((typeof DEFAULT_CONFIG!=='undefined')?(DEFAULT_CONFIG.gendersEn||[])[gi]:'');
+      if(en) return en;
+    }
     const si=(config.services||[]).indexOf(v);
-    if(si>=0 && config.servicesEn && config.servicesEn[si]) return config.servicesEn[si];
+    if(si>=0){
+      const en=(config.servicesEn||[])[si] || ((typeof DEFAULT_CONFIG!=='undefined')?(DEFAULT_CONFIG.servicesEn||[])[si]:'');
+      if(en) return en;
+    }
     return v;
   }
   function cbText(c){ return (CUR_LANG==='en' && c && c.labelEn) ? c.labelEn : ((c&&c.label)||''); }
   function cbNote(c){ return (CUR_LANG==='en' && c && c.noteEn) ? c.noteEn : ((c&&c.note)||''); }
   function noticeText(){
-    if(isVoucherLike()) return (CUR_LANG==='en'&&config.parentNoticeEn) ? config.parentNoticeEn : (config.parentNotice||'');
-    return (CUR_LANG==='en'&&config.noticeEn) ? config.noticeEn : (config.notice||'');
+    let t;
+    if(CUR_LANG==='en'){
+      t = isVoucherLike()
+        ? (config.parentNoticeEn || (typeof DEFAULT_CONFIG!=='undefined' ? DEFAULT_CONFIG.parentNoticeEn : ''))
+        : (config.noticeEn || (typeof DEFAULT_CONFIG!=='undefined' ? DEFAULT_CONFIG.noticeEn : ''));
+    }else{
+      t = isVoucherLike() ? (config.parentNotice||'') : (config.notice||'');
+    }
+    if(!t || !String(t).trim()){
+      t = (typeof DEFAULT_CONFIG!=='undefined' && CUR_LANG==='en')
+        ? (isVoucherLike()?DEFAULT_CONFIG.parentNoticeEn:DEFAULT_CONFIG.noticeEn)
+        : '';
+    }
+    if(!t || !String(t).trim()){
+      t = CUR_LANG==='en'
+        ? (isVoucherLike()
+          ? '• Each guest may hold only one active booking.\n• Bookings cannot be changed or cancelled within 2 hours of the slot.\n• Proof must be shown when using a voucher.'
+          : '• Each guest may hold only one active booking.\n• Bookings cannot be changed or cancelled within 2 hours of the slot.\n• Booking only spreads the flow; you still queue in the shop.')
+        : '• 每位客人只可有一個有效預約。\n• 預約時間前2小時內無法修改或取消。\n• 預約只是分散人流，必須按照店舖人數排隊。';
+    }
+    return t;
+  }
+  function refreshFixedTexts(){
+    const en = (CUR_LANG === 'en');
+    const m = document.getElementById('maintenanceBannerText');
+    if(m) m.innerHTML = maintenanceBannerHtml();
+    const nt = document.getElementById('bookingNoticeTitle');
+    if(nt) nt.textContent = en ? 'Booking notes' : '預約須知';
+    const nd = document.getElementById('bookingDisclaimer');
+    if(nd) nd.innerHTML = en
+      ? '• Vouchers cannot be exchanged for cash or change; expired or damaged vouchers are invalid.<br>• The shop reserves the final right to decide on bookings, offers and final arrangements.'
+      : '• 優惠券不可兌換現金、不可找續，逾期或損毀無效。<br>• 本店保留預約、優惠及最終安排的最終決定權。';
+    const mh = document.getElementById('myBookingsHint');
+    if(mh) mh.innerHTML = en
+      ? 'Enter the email used for the booking and the voucher number for that booking (e.g. <b>1</b>, <b>1092</b> or <b>A1092</b>) to find and cancel an unfinished booking. Format: <b>roy@yahoo.com 1</b>'
+      : '輸入預約時使用的 Email，以及該次預約的優惠券號碼（例如 <b>1</b>、<b>1092</b> 或 <b>A1092</b>），才可查回未完成的預約及取消。格式：<b>roy@yahoo.com 1</b>';
+    try{ renderAdminMaintenanceBar(); }catch(e){}
   }
   function refreshLangContent(){
     try{
@@ -2433,9 +2702,10 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
       const bn=document.getElementById('bookingNoticeContent');
       if(bn) bn.innerHTML=noticeText().replace(/\n/g,'<br>');
       const vi=document.getElementById('voucherInfoContent');
-      if(vi){ const vt=(CUR_LANG==='en'&&config.voucherInfoEn)?config.voucherInfoEn:(config.voucherInfo||''); vi.innerHTML=vt.replace(/\n/g,'<br>'); }
+      if(vi){ const vt=(CUR_LANG==='en')?(config.voucherInfoEn||((typeof DEFAULT_CONFIG!=='undefined')?DEFAULT_CONFIG.voucherInfoEn:'')):(config.voucherInfo||''); vi.innerHTML=vt.replace(/\n/g,'<br>'); }
       renderBookingOptionSelects();
       renderStaffOptionSelects();
+      refreshFixedTexts();
     }catch(e){}
   }
   function renderChipGroup(boxId,hiddenId,values){
@@ -2452,11 +2722,11 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
     }));
   }
   function voucherFlyerLabel(){
-    if(CUR_LANG==='en' && config.flyerOptionLabelEn) return config.flyerOptionLabelEn;
+    if(CUR_LANG==='en') return config.flyerOptionLabelEn || 'Flyer';
     return config.flyerOptionLabel || '傳單';
   }
   function voucherV20Label(){
-    if(CUR_LANG==='en' && config.v20OptionLabelEn) return config.v20OptionLabelEn;
+    if(CUR_LANG==='en') return config.v20OptionLabelEn || '$20 voucher';
     return config.v20OptionLabel || '$20 優惠券';
   }
   function currentPrefixRule(){
@@ -2949,7 +3219,7 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
   }
   function getDayUsedCount(date){
     const docs=(daySlotsCache[date]&&Array.isArray(daySlotsCache[date].times))?daySlotsCache[date].times.length:0;
-    const bk=bookings.filter(function(b){ return b.date===date && b.status!=='cancelled'; }).length;
+    const bk=bookings.filter(function(b){ return b.date===date && b.status!=='cancelled' && b.source!=='walkin'; }).length;
     return Math.max(docs,bk);
   }
   function pruneDayCaps(){
@@ -3685,7 +3955,7 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
   (function(){
     const btn=document.getElementById('myBookingsBtn'), panel=document.getElementById('myPanel');
     if(!btn||!panel) return;
-    const closeBtn=document.getElementById('myClose'), qBtn=document.getElementById('myQueryBtn'), email=document.getElementById('myEmail');
+    const closeBtn=document.getElementById('myClose'), qBtn=document.getElementById('myQueryBtn'), email=document.getElementById('myEmail'), codeInput=document.getElementById('myCode');
     function msg(t){
       const m=document.getElementById('myMsg');
       if(!m) return;
@@ -3697,11 +3967,16 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
       const e=document.getElementById('email');
       const cur=(e&&e.value.trim())||localStorage.getItem('hwLastEmail')||'';
       if(cur) email.value=cur;
-      query();
+      if(codeInput) codeInput.value='';
+      const res=document.getElementById('myResult');
+      if(res) res.innerHTML='';
+      msg('');
+      (cur?codeInput:email).focus();
     }
     function shut(){ panel.classList.add('hidden'); }
     async function query(){
       const v=(email.value||'').trim();
+      const c=(codeInput&&codeInput.value||'').trim().replace(/\s+/g,'');
       const res=document.getElementById('myResult');
       if(!res) return;
       msg('');
@@ -3728,6 +4003,34 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
         res.innerHTML='<div class="my-hint">找不到未完成的預約。若之前已提交，可能已完成或被取消。</div>';
         return;
       }
+      const isRealCoupon=function(b){
+        const v=String(b.voucherCode||'').trim();
+        return !!v&&v.indexOf('$20')!==0;
+      };
+      if(!c){
+        const noVoucher=list.filter(function(b){ return !isRealCoupon(b); });
+        if(!noVoucher.length){
+          res.innerHTML='';
+          msg('此預約使用了優惠券，請輸入優惠券號碼（例 A1092 或 1092）。');
+          return;
+        }
+        list=noVoucher;
+      }else{
+        const ce=c.toUpperCase().replace(/\s+/g,'');
+        const cn=ce.replace(/^[A-Z]+/,'').replace(/^0+/,'');
+        const hasLetter=/[A-Z]/.test(ce);
+        list=list.filter(function(b){
+          if(!isRealCoupon(b)) return false;
+          const be=String(b.voucherCode||'').trim().toUpperCase().replace(/\s+/g,'');
+          const bn=be.replace(/^[A-Z]+/,'').replace(/^0+/,'');
+          return hasLetter?(be===ce):(bn===cn);
+        });
+        if(!list.length){
+          res.innerHTML='';
+          msg('Email 或優惠券號碼不正確，請核對預約時使用的券號。');
+          return;
+        }
+      }
       res.innerHTML=list.map(function(b){
         return '<div class="info-card" style="margin:8px 0;">'+recordHtml(b)+
           '<button type="button" class="btn btn-secondary my-cancel" data-id="'+b.id+'" data-date="'+(b.date||'')+'" style="margin-top:8px;">取消並重新預約</button></div>';
@@ -3738,10 +4041,11 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
     }
     function askCancel(id,date){
       const res=document.getElementById('myResult');
-      res.innerHTML='<div class="my-confirm"><p style="font-weight:700;color:#E5484D;margin:0 0 6px;">取消預約提醒</p>'+
-        '<p style="margin:0 0 10px;line-height:1.7;">取消後，你<b>只可以預約明天或之後</b>的時間（即日不接受預約）。是否確定取消？</p>'+
-        '<div class="my-row" style="margin:0;"><button type="button" class="btn-small" id="myYes">確定取消</button>'+
-        '<button type="button" class="btn-small" id="myNo" style="background:#fff;color:#B04400;border:1.5px solid #FFB985;">返回</button></div></div>';
+      const en=(CUR_LANG==='en');
+      res.innerHTML='<div class="my-confirm"><p style="font-weight:700;color:#E5484D;margin:0 0 6px;">'+(en?'Cancel booking':'取消預約提醒')+'</p>'+
+        '<p style="margin:0 0 10px;line-height:1.7;">'+(en?'After cancelling, you can <b>only book tomorrow or later</b> (same-day booking is not accepted). Cancel this booking?':'取消後，你<b>只可以預約明天或之後</b>的時間（即日不接受預約）。是否確定取消？')+'</p>'+
+        '<div class="my-row" style="margin:0;"><button type="button" class="btn-small" id="myYes">'+(en?'Confirm cancel':'確定取消')+'</button>'+
+        '<button type="button" class="btn-small" id="myNo" style="background:#fff;color:#B04400;border:1.5px solid #FFB985;">'+(en?'Back':'返回')+'</button></div></div>';
       document.getElementById('myYes').addEventListener('click',function(){ doCancel(id,date); });
       document.getElementById('myNo').addEventListener('click',function(){ query(); });
     }
@@ -3864,6 +4168,11 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
     window.__submitChecking=true;
     try{
     hideFeedback();
+    if(isBookingPaused()){
+      showFeedback(maintenanceGuestMessage(),true);
+      window.__submitChecking=false;
+      return;
+    }
 
     const email=document.getElementById('email').value.trim();
     const name=document.getElementById('name').value.trim();
@@ -3982,6 +4291,10 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
       claimTimeoutAlert().then(function(ok){ if(ok) notifyOwner('Hair World Alert','有客人提交等候逾時（15 秒）。'); });
       finishMonitor();
       showFeedback('提交等候逾時。請先到「我的預約」確認是否已成功，不要立即重複提交；如仍未見記錄，請聯絡店舖。',true);
+      submitting=false; this.disabled=false;
+    }else if(result.error==='maintenance'){
+      finishMonitor();
+      showFeedback(maintenanceGuestMessage(),true);
       submitting=false; this.disabled=false;
     }else{
       finishMonitor();
@@ -4255,6 +4568,128 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
     applyBackground();
   });
 
+  const AUDIT_FIELDS=[
+    {key:'notice',label:'預約須知（一般版）',type:'text'},
+    {key:'noticeEn',label:'Booking notes（英文一般版）',type:'text'},
+    {key:'parentNotice',label:'預約須知（優惠券版）',type:'text'},
+    {key:'parentNoticeEn',label:'Voucher booking notes（英文優惠券版）',type:'text'},
+    {key:'voucherInfo',label:'$20 優惠券使用說明',type:'text'},
+    {key:'voucherInfoEn',label:'$20 voucher terms（英文）',type:'text'},
+    {key:'instagramUrl',label:'Instagram 連結',type:'text'},
+    {key:'mapUrl',label:'地圖連結',type:'text'},
+    {key:'googleSheetUrl',label:'Google Sheets Apps Script 網址',type:'text'},
+    {key:'flyerOptionLabel',label:'傳單選項文字',type:'text'},
+    {key:'flyerOptionLabelEn',label:'Flyer option（英文）',type:'text'},
+    {key:'v20OptionLabel',label:'$20 優惠券選項文字',type:'text'},
+    {key:'v20OptionLabelEn',label:'$20 voucher option（英文）',type:'text'},
+    {key:'screenshotLabel',label:'截圖確認文字',type:'text'},
+    {key:'studentCardLabel',label:'準時到店確認文字',type:'text'},
+    {key:'cardNoteLabel',label:'準時到店提示文字',type:'text'},
+    {key:'parentScreenshotLabel',label:'優惠券截圖確認文字',type:'text'},
+    {key:'parentCardLabel',label:'出示優惠券確認文字',type:'text'},
+    {key:'parentCardNoteLabel',label:'出示優惠券提示文字',type:'text'},
+    {key:'confirmBoxes',label:'一般版確認框',type:'array'},
+    {key:'voucherConfirmBoxes',label:'優惠券版確認框',type:'array'},
+    {key:'genders',label:'性別選項',type:'array'},
+    {key:'services',label:'服務項目',type:'array'},
+    {key:'barbers',label:'師傅名單',type:'array'},
+    {key:'voucherCodeRules',label:'優惠券號碼規則',type:'array'}
+  ];
+  function auditIsBlank(f){
+    const v=config[f.key];
+    if(f.type==='array') return !Array.isArray(v)||v.length===0;
+    return v===undefined||v===null||!String(v).trim();
+  }
+  function auditDefaultText(f){
+    const d=DEFAULT_CONFIG[f.key];
+    if(f.type==='array') return '共 '+((Array.isArray(d)?d.length:0))+' 項';
+    return String(d===undefined||d===null?'':d);
+  }
+  function runConfigAudit(){
+    const box=document.getElementById('configAuditResult');
+    const list=document.getElementById('configAuditList');
+    const btn=document.getElementById('repairConfigBtn');
+    if(!box||!list) return;
+    const rows=AUDIT_FIELDS.filter(auditIsBlank);
+    if(!rows.length){
+      box.innerHTML='✅ 沒有發現空白或遺失的預設文字／連結。';
+      list.innerHTML=''; if(btn) btn.style.display='none'; return;
+    }
+    box.innerHTML='⚠️ 發現 <b>'+rows.length+'</b> 項空白或遺失。以下只列出空白項目；勾選後可按下方按鈕補回。';
+    list.innerHTML=rows.map(function(f,i){
+      return '<div style="border:1px solid #FFD8B2;border-radius:14px;padding:10px;margin:8px 0;background:#FFF9F2;">'+
+        '<label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;">'+
+        '<input type="checkbox" class="auditChk" data-key="'+f.key+'" checked style="margin-top:3px;">'+
+        '<span><b>'+escHtml(f.label)+'</b><br>'+
+        '<span style="font-size:12px;color:#B3261E;">目前：空白</span><br>'+
+        '<span style="font-size:12px;color:#77450E;white-space:pre-wrap;">預設：'+escHtml(auditDefaultText(f))+'</span></span>'+
+        '</label></div>';
+    }).join('');
+    if(btn) btn.style.display='block';
+  }
+  async function repairConfigAudit(){
+    if(!CONFIG_READY){ alert('設定尚未載入完成，請稍後再試，避免覆蓋雲端資料。'); return; }
+    const checks=Array.from(document.querySelectorAll('.auditChk:checked'));
+    if(!checks.length){ alert('請先勾選要補回的項目。'); return; }
+    checks.forEach(function(c){ const k=c.dataset.key; config[k]=JSON.parse(JSON.stringify(DEFAULT_CONFIG[k])); });
+    if(!(await updateConfig(config))){ alert('寫回雲端失敗，請檢查網絡或管理員登入狀態。'); return; }
+    await fetchConfig();
+    applySocialLinks();
+    try{ refreshLangContent(); }catch(e){}
+    try{ await enterAdminPage(); }catch(e){}
+    alert('已補回 '+checks.length+' 項預設內容。');
+  }
+
+  function resetAdminMaintPending(){
+    adminMaintPending=false;
+    if(adminMaintTimer){ clearTimeout(adminMaintTimer); adminMaintTimer=null; }
+    renderAdminMaintenanceBar();
+  }
+  async function setManualMaintenance(active){
+    const btn=document.getElementById('adminMaintenanceBtn');
+    if(btn) btn.disabled=true;
+    try{
+      if(!auth.currentUser || auth.currentUser.email!==ADMIN_EMAIL){
+        throw new Error('請先用管理員密碼登入雲端管理員帳號，才能切換維護狀態。');
+      }
+      await db.collection('config').doc('settings').set({
+        maintenanceLock:!!active,
+        maintenanceMessageZh:MAINT_ZH_DEFAULT,
+        maintenanceMessageEn:MAINT_EN_DEFAULT,
+        maintenanceUpdatedAt:firebase.firestore.FieldValue.serverTimestamp(),
+        maintenanceUpdatedBy:(auth.currentUser&&auth.currentUser.email)||'admin'
+      },{merge:true});
+      MANUAL_MAINTENANCE=!!active;
+      config.maintenanceLock=!!active;
+      config.maintenanceMessageZh=MAINT_ZH_DEFAULT;
+      config.maintenanceMessageEn=MAINT_EN_DEFAULT;
+      refreshMaintenanceBanner();
+      try{ hwToast(active?'已暫停客人預約，維護提示已顯示。':'已恢復客人預約。'); }catch(e){}
+    }catch(e){
+      console.error('切換維護狀態失敗',e);
+      try{ hwToast('切換失敗，請檢查管理員登入或網絡。'); }catch(e2){}
+    }finally{
+      if(btn) btn.disabled=false;
+      renderAdminMaintenanceBar();
+    }
+  }
+  function startMaintenanceListener(){
+    try{
+      db.collection('config').doc('settings').onSnapshot(function(doc){
+        if(!doc.exists) return;
+        const d=doc.data()||{};
+        MANUAL_MAINTENANCE=!!d.maintenanceLock;
+        MANUAL_MAINTENANCE_AT=d.maintenanceUpdatedAt||null;
+        if(config){
+          config.maintenanceLock=MANUAL_MAINTENANCE;
+          if(d.maintenanceMessageZh) config.maintenanceMessageZh=d.maintenanceMessageZh;
+          if(d.maintenanceMessageEn) config.maintenanceMessageEn=d.maintenanceMessageEn;
+        }
+        refreshMaintenanceBanner();
+      },function(err){ console.warn('維護狀態監聽失敗',err); });
+    }catch(e){ console.warn('維護狀態監聽未啟動',e); }
+  }
+
   async function enterAdminPage(){
     const cal=document.getElementById('calendarPage');
     if(!cal){ try{ hwToast('管理員頁面未載入，請重新整理'); }catch(e){} return false; }
@@ -4262,6 +4697,7 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
     document.getElementById('bookingPage').classList.add('hidden');
     cal.classList.remove('hidden');
     ADMIN_MODE=true; applyBackground();
+    renderAdminMaintenanceBar();
     await fetchAllBookings();
     renderFieldSettings(); renderVoucherRules(); renderOptionSettings(); renderBarbersSettings(); renderTimeSlotSettings();
     document.getElementById('noticeText').value=config.notice||'';
@@ -4323,6 +4759,8 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
       try{ hwToast('管理員頁面未能顯示，請重新整理後再試'); }catch(e){}
       return false;
     }
+    try{ runConfigAudit(); }catch(e){}
+    try{ setTimeout(function(){ checkSheetDiff(true); },1500); }catch(e){}
     return true;
   }
   document.getElementById('viewCalendarBtn').addEventListener('click',async function(){
@@ -4331,9 +4769,39 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
     await enterAdminPage();
   });
 
+  document.getElementById('adminMaintenanceBtn').addEventListener('click',async function(){
+    if(!ADMIN_MODE){ try{ hwToast('請先登入管理員。'); }catch(e){} return; }
+    if(MANUAL_MAINTENANCE){
+      resetAdminMaintPending();
+      await setManualMaintenance(false);
+      return;
+    }
+    if(!adminMaintPending){
+      adminMaintPending=true;
+      const btn=document.getElementById('adminMaintenanceBtn');
+      if(btn){
+        btn.textContent=(CUR_LANG==='en')?'⚠️ Press again to confirm pause':'⚠️ 再按一次確認暫停';
+        btn.style.background='#B3261E';
+      }
+      adminMaintTimer=setTimeout(function(){
+        adminMaintPending=false;
+        adminMaintTimer=null;
+        renderAdminMaintenanceBar();
+      },5000);
+      return;
+    }
+    resetAdminMaintPending();
+    await setManualMaintenance(true);
+  });
+
   document.addEventListener('DOMContentLoaded',function(){
     const v=document.getElementById('appVerLabel');
-    if(v) v.textContent='版本 '+APP_VERSION+'（一般預約版）';
+    if(v){
+      const tag=(VARIANT==='voucher')?'（優惠券版）':'（一般預約版）';
+      v.textContent = (CUR_LANG==='en')
+        ? ('Version '+APP_VERSION+((VARIANT==='voucher')?' (Voucher)':' (Standard)'))
+        : ('版本 '+APP_VERSION+tag);
+    }
   });
 
   document.getElementById('enterStaffBtn').addEventListener('click',async function(){
@@ -4378,19 +4846,30 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
     }else alert('密碼更新失敗：請確認 Apps Script 已更新並重新部署');
   });
 
+  document.getElementById('auditConfigBtn').addEventListener('click',runConfigAudit);
+  document.getElementById('repairConfigBtn').addEventListener('click',repairConfigAudit);
   document.getElementById('saveSettingsBtn').addEventListener('click',async function(){
-    config.notice=document.getElementById('noticeText').value;
-    if(document.getElementById('noticeTextEn')) config.noticeEn=document.getElementById('noticeTextEn').value;
+    if(!CONFIG_READY){
+      alert('設定尚未從雲端載入完成，為免把空白覆蓋到雲端，請稍後再按儲存。');
+      return;
+    }
+    const keepBlank=function(id,key){
+      const el=document.getElementById(id);
+      const v=el?String(el.value||'').trim():'';
+      return v||config[key]||DEFAULT_CONFIG[key]||'';
+    };
+    config.notice=keepBlank('noticeText','notice');
+    if(document.getElementById('noticeTextEn')) config.noticeEn=keepBlank('noticeTextEn','noticeEn');
     config.screenshotLabel=(config.confirmBoxes[0]&&config.confirmBoxes[0].label)||'';
     config.studentCardLabel=(config.confirmBoxes[1]&&config.confirmBoxes[1].label)||'';
     config.cardNoteLabel=(config.confirmBoxes[1]&&config.confirmBoxes[1].note)||'';
-    config.parentNotice=document.getElementById('parentNoticeText').value;
+    config.parentNotice=keepBlank('parentNoticeText','parentNotice');
     config.flyerOptionLabel=document.getElementById('flyerOptionLabel').value.trim()||'傳單（A 1-1000）';
     config.flyerOptionLabelEn=document.getElementById('flyerOptionLabelEn').value.trim()||'Flyer (A 1-1000)';
     config.v20OptionLabel=document.getElementById('v20OptionLabel').value.trim()||'$20 優惠券';
     config.v20OptionLabelEn=document.getElementById('v20OptionLabelEn').value.trim()||'$20 Voucher';
-    config.voucherInfo=document.getElementById('voucherInfoText').value;
-    if(document.getElementById('voucherInfoTextEn')) config.voucherInfoEn=document.getElementById('voucherInfoTextEn').value;
+    config.voucherInfo=keepBlank('voucherInfoText','voucherInfo');
+    if(document.getElementById('voucherInfoTextEn')) config.voucherInfoEn=keepBlank('voucherInfoTextEn','voucherInfoEn');
     config.parentScreenshotLabel=(config.voucherConfirmBoxes[0]&&config.voucherConfirmBoxes[0].label)||'';
     config.parentCardLabel=(config.voucherConfirmBoxes[1]&&config.voucherConfirmBoxes[1].label)||'';
     config.parentCardNoteLabel=(config.voucherConfirmBoxes[1]&&config.voucherConfirmBoxes[1].note)||'';
@@ -4409,9 +4888,9 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
     config.testDevices=(config.testDevices||[]);
     config.staffCanEditDefault=document.getElementById('staffCanEditDefault').checked;
     config.dailyCutoff=document.getElementById('dailyCutoff').value.trim();
-    config.googleSheetUrl=document.getElementById('googleSheetUrl').value.trim();
-    config.instagramUrl=document.getElementById('instagramUrl').value.trim();
-    config.mapUrl=document.getElementById('mapUrl').value.trim();
+    config.googleSheetUrl=keepBlank('googleSheetUrl','googleSheetUrl');
+    config.instagramUrl=keepBlank('instagramUrl','instagramUrl');
+    config.mapUrl=keepBlank('mapUrl','mapUrl');
     config.bgPhoto=document.getElementById('bgPhotoSelect').value;
     config.surfaceAlpha=Number(document.getElementById('surfaceAlpha').value);
     config.pageBg=document.getElementById('staffBgPhotoSelect').value;
@@ -4496,6 +4975,51 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
     if(v==='voucher'||v==='優惠券'||v==='優惠券版') return 'voucher';
     return 'normal';
   }
+  let sheetMissingCache=[];
+  async function checkSheetDiff(silent){
+    const box=document.getElementById('sheetDiffResult');
+    const rep=document.getElementById('repushMissingBtn');
+    if(!box) return;
+    if(!gsUrl()){ box.innerText='未設定 Apps Script 網址，無法檢查。'; if(rep) rep.disabled=true; return; }
+    box.innerText='檢查中…';
+    const list=await waitSheetRows(30000);
+    if(!list||!list.ok){ box.innerText='檢查失敗：'+((list&&list.error)||'未知錯誤'); return; }
+    const rows=list.rowsData||[];
+    const ids={};
+    rows.forEach(function(r){ if(r&&r.id) ids[String(r.id)]=1; });
+    const missing=bookings.filter(function(b){ return b&&b.id&&b.status!=='cancelled'&&!ids[String(b.id)]; });
+    sheetMissingCache=missing;
+    if(rep) rep.disabled=(missing.length===0);
+    if(!missing.length){
+      box.innerHTML='✅ 系統預約與 Sheet 一致（Sheet 共 '+rows.length+' 筆）。';
+      return;
+    }
+    const head=missing.slice(0,8).map(function(b){
+      return escHtml((b.date||'')+' '+(b.time||'')+' '+(b.name||'')+' '+(b.email||''));
+    }).join('<br>');
+    box.innerHTML='⚠️ 系統有 '+missing.length+' 筆預約未出現在 Sheet（Sheet 共 '+rows.length+' 筆）。<br>'+head+(missing.length>8?('<br>…其餘 '+(missing.length-8)+' 筆'):'');
+  }
+  async function repushMissingSheet(){
+    const box=document.getElementById('sheetDiffResult');
+    if(!sheetMissingCache.length){
+      await checkSheetDiff(true);
+      if(!sheetMissingCache.length) return;
+    }
+    const list=sheetMissingCache.slice(0,50);
+    box.innerText='補寫入中（'+list.length+' 筆）…';
+    list.forEach(function(b){ gsPost({action:'upsert',record:gsRecord(b)}); });
+    await new Promise(function(r){ setTimeout(r,4000); });
+    await checkSheetDiff(true);
+    box.innerHTML=(box.innerHTML||'')+'<br>已送出 '+list.length+' 筆，請再按「檢查 Sheet 差異」確認。';
+  }
+  async function exportAppointmentsBackup(){
+    try{
+      await fetchAllBookings();
+      const bname='hairworld_appointments_'+getTodayStr().replace(/-/g,'')+'_'+String(Date.now()).slice(-6)+'.json';
+      downloadJsonFile(bname,{exportedAt:new Date().toISOString(),count:bookings.length,appointments:bookings});
+      document.getElementById('gsSyncResult').innerText='已匯出 '+bookings.length+' 筆預約備份。';
+    }catch(e){ alert('匯出失敗：'+e.message); }
+  }
   async function runSheetAuthoritativeSync(){
     const div=document.getElementById('gsSyncResult');
     const btn=document.getElementById('gSheetAuthoritativeBtn');
@@ -4522,6 +5046,7 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
         daySlots:daySnap.docs.map(function(d){ const o=d.data()||{}; o.id=d.id; return o; })
       };
       downloadJsonFile(bname,backup);
+      sheetQueueClear();
       div.innerText='清空系統舊預約及時段…';
       await deleteCollectionDocs('appointments');
       await deleteCollectionDocs('slots');
@@ -4610,6 +5135,9 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
   }
 
   document.getElementById('gSheetAuthoritativeBtn').addEventListener('click',runSheetAuthoritativeSync);
+  document.getElementById('exportBackupBtn').addEventListener('click',exportAppointmentsBackup);
+  document.getElementById('checkSheetDiffBtn').addEventListener('click',function(){ checkSheetDiff(false); });
+  document.getElementById('repushMissingBtn').addEventListener('click',repushMissingSheet);
 
   document.getElementById('testGSheetBtn').addEventListener('click',function(){
     const div=document.getElementById('gsTestResult');
@@ -4691,6 +5219,13 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
 
   (async function init(){    if(!auth.currentUser){ await auth.signInAnonymously(); }
     await fetchConfig();
+    MANUAL_MAINTENANCE=!!config.maintenanceLock;
+    startMaintenanceListener();
+    refreshMaintenanceBanner();
+    setInterval(refreshMaintenanceBanner,60000);
+    startSheetQueueWorker();
+    applySocialLinks();
+    try{ refreshLangContent(); }catch(e){}
     applyPageBg((config.pageBg!==undefined&&config.pageBg!==null&&config.pageBg!=='')?config.pageBg:(localStorage.getItem(BG_KEY)||'0'));
     renderBookingOptionSelects();
     renderStaffOptionSelects();

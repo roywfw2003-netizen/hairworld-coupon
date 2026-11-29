@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Hair World 預約系統 v12.24：管理員頂部「正在更新」按鈕（即時暫停客人預約）、中英文維護提示、原有 00:00–03:00 維護暫停、共用底部、Sheet 寫入佇列自動重試、預約 JSON 備份、員工 walk-in 不計網上名額、設定空白稽核、中英文切換固定顯示。 -->
+<!-- Hair World 預約系統 v12.25：管理員頂部「正在更新」按鈕、00:00–03:00 本機白名單（只允許指定手機／電腦提交預約）、中英文維護提示、共用底部、Sheet 寫入佇列自動重試、預約 JSON 備份、員工 walk-in 不計網上名額、設定空白稽核、中英文切換固定顯示。 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
@@ -537,7 +537,7 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
       </div>
     </div>
 
-    <div style="text-align:center;font-size:12px;color:#8A6A50;font-weight:600;margin-top:20px;padding-top:10px;border-top:1px dashed #FFD8B2;" id="appVersionBar"><span id="appVerLabel">版本 12.24（一般預約版）</span></div>
+    <div style="text-align:center;font-size:12px;color:#8A6A50;font-weight:600;margin-top:20px;padding-top:10px;border-top:1px dashed #FFD8B2;" id="appVersionBar"><span id="appVerLabel">版本 12.25（一般預約版）</span></div>
     <div class="divider"></div>
     <div id="pwdPanel" class="my-overlay hidden">
       <div class="my-card">
@@ -562,6 +562,10 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
         <div style="min-width:0;">
           <div id="adminMaintenanceTitle" style="font-size:15px;font-weight:800;color:#8A3A2A;line-height:1.35;">預約開放中</div>
           <div id="adminMaintenanceSub" style="font-size:12px;color:#8A6A50;line-height:1.45;margin-top:2px;">客人目前可正常提交預約</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px;">
+            <span id="adminMaintenanceDeviceState" style="font-size:11px;color:#8A6A50;line-height:1.4;">本機：未允許 00:00–03:00 預約</span>
+            <button type="button" id="adminMaintenanceDeviceBtn" class="btn-small" style="width:auto;margin:0;padding:3px 9px;font-size:11px;background:#fff;color:#B04400;border:1.5px solid #FFB985;">✅ 允許本機</button>
+          </div>
         </div>
       </div>
       <button type="button" id="adminMaintenanceBtn" class="btn-small" style="width:auto;margin:0;background:#D32F2F;color:#fff;font-weight:800;white-space:nowrap;padding:9px 14px;">⛔ 開始更新（暫停預約）</button>
@@ -1227,7 +1231,8 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
     showInRecords:{email:true,name:true,gender:true,service:true,barber:true,voucherCode:true,phone:true},
     maintenanceLock:false,
     maintenanceMessageZh:"系統正在更新，維護中，請晚點再預約。",
-    maintenanceMessageEn:"System update in progress. Booking is paused. Please try again later."
+    maintenanceMessageEn:"System update in progress. Booking is paused. Please try again later.",
+    maintenanceAllowDevices:[]
   };
   const DEFAULT_CONFIG=JSON.parse(JSON.stringify(config));
   let CONFIG_READY=false;
@@ -1265,7 +1270,13 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
   const MAINT_ZH_DEFAULT='系統正在更新，維護中，請晚點再預約。';
   const MAINT_EN_DEFAULT='System update in progress. Booking is paused. Please try again later.';
   function inMaintenanceWindow(){ const m=hkMinutesNow(); return m>=0&&m<180; }
-  function isBookingPaused(){ return !!MANUAL_MAINTENANCE || inMaintenanceWindow(); }
+  function isMaintenanceDeviceAllowed(){
+    return Array.isArray(config.maintenanceAllowDevices) && config.maintenanceAllowDevices.indexOf(deviceId)>=0;
+  }
+  function isBookingPaused(){
+    if(MANUAL_MAINTENANCE) return true;
+    return inMaintenanceWindow() && !isMaintenanceDeviceAllowed();
+  }
   function manualMaintenanceText(){
     if(CUR_LANG==='en') return (config&&config.maintenanceMessageEn)||MAINT_EN_DEFAULT;
     return (config&&config.maintenanceMessageZh)||MAINT_ZH_DEFAULT;
@@ -1309,6 +1320,21 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
         : (adminMaintPending
           ? (en?'Press the button again within 5 seconds to confirm.':'請在 5 秒內再按一次確認。')
           : (en?'Guests can submit bookings normally.':'客人目前可正常提交預約'));
+    }
+    const devState=document.getElementById('adminMaintenanceDeviceState');
+    const devBtn=document.getElementById('adminMaintenanceDeviceBtn');
+    const allowed=isMaintenanceDeviceAllowed();
+    if(devState){
+      devState.textContent=allowed
+        ? (en?'This device: allowed to book 00:00–03:00':'本機：已允許 00:00–03:00 預約')
+        : (en?'This device: NOT allowed to book 00:00–03:00':'本機：未允許 00:00–03:00 預約');
+      devState.style.color=allowed?'#2E7D32':'#8A6A50';
+    }
+    if(devBtn){
+      devBtn.textContent=allowed
+        ? (en?'🚫 Remove this device':'🚫 取消本機')
+        : (en?'✅ Allow this device':'✅ 允許本機');
+      devBtn.style.color=allowed?'#B3261E':'#B04400';
     }
     btn.style.background=on?'#2E7D32':(adminMaintPending?'#B3261E':'#D32F2F');
     btn.textContent=on
@@ -2592,7 +2618,7 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
     applyLang(CUR_LANG);
   }
 
-  const APP_VERSION='12.24';
+  const APP_VERSION='12.25';
   function cleanNtfyTopic(v){
     return String(v||'').trim()
       .replace(/^https?:\/\/[^/]+\//i,'')
@@ -4673,6 +4699,29 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
       renderAdminMaintenanceBar();
     }
   }
+  async function setMaintenanceDeviceAllowed(allowed){
+    const btn=document.getElementById('adminMaintenanceDeviceBtn');
+    if(btn) btn.disabled=true;
+    try{
+      if(!auth.currentUser || auth.currentUser.email!==ADMIN_EMAIL){
+        throw new Error('請先用管理員密碼登入雲端管理員帳號，才能設定本機白名單。');
+      }
+      const list=(Array.isArray(config.maintenanceAllowDevices)?config.maintenanceAllowDevices:[]).slice();
+      const idx=list.indexOf(deviceId);
+      if(allowed && idx<0) list.push(deviceId);
+      if(!allowed && idx>=0) list.splice(idx,1);
+      await db.collection('config').doc('settings').set({maintenanceAllowDevices:list},{merge:true});
+      config.maintenanceAllowDevices=list;
+      renderAdminMaintenanceBar();
+      try{ hwToast(allowed?'本機已允許在 00:00–03:00 提交預約。':'本機已取消 00:00–03:00 預約權限。'); }catch(e){}
+    }catch(e){
+      console.error('設定本機夜間預約白名單失敗',e);
+      try{ hwToast('設定失敗，請檢查管理員登入或網絡。'); }catch(e2){}
+    }finally{
+      if(btn) btn.disabled=false;
+      renderAdminMaintenanceBar();
+    }
+  }
   function startMaintenanceListener(){
     try{
       db.collection('config').doc('settings').onSnapshot(function(doc){
@@ -4684,6 +4733,7 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
           config.maintenanceLock=MANUAL_MAINTENANCE;
           if(d.maintenanceMessageZh) config.maintenanceMessageZh=d.maintenanceMessageZh;
           if(d.maintenanceMessageEn) config.maintenanceMessageEn=d.maintenanceMessageEn;
+          if(Array.isArray(d.maintenanceAllowDevices)) config.maintenanceAllowDevices=d.maintenanceAllowDevices.slice();
         }
         refreshMaintenanceBanner();
       },function(err){ console.warn('維護狀態監聽失敗',err); });
@@ -4792,6 +4842,11 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
     }
     resetAdminMaintPending();
     await setManualMaintenance(true);
+  });
+
+  document.getElementById('adminMaintenanceDeviceBtn').addEventListener('click',async function(){
+    if(!ADMIN_MODE){ try{ hwToast('請先登入管理員。'); }catch(e){} return; }
+    await setMaintenanceDeviceAllowed(!isMaintenanceDeviceAllowed());
   });
 
   document.addEventListener('DOMContentLoaded',function(){

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Hair World 預約系統 v12.26：管理員頂部「正在更新」按鈕、00:00–03:00 本機白名單、員工頁精簡顯示（Email 只顯示 @ 前、性別男／女／小童、服務 Cut／Fade、$20券及券號可見）、中英文維護提示、Sheet 寫入佇列自動重試、預約 JSON 備份、員工 walk-in 不計網上名額、設定空白稽核、中英文切換固定顯示。 -->
+<!-- Hair World 預約系統 v12.27：預約成功視窗新增紅色「必須帶同優惠券前來」提示（未帶按原價收費）；其餘為 v12.26 內容——管理員頂部「正在更新」按鈕、00:00–03:00 本機白名單、員工頁精簡顯示（Email 只顯示 @ 前、性別男／女／小童、服務 Cut／Fade、$20券及券號可見）、中英文維護提示、Sheet 寫入佇列自動重試、預約 JSON 備份、員工 walk-in 不計網上名額、設定空白稽核、中英文切換固定顯示。 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
@@ -537,7 +537,7 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
       </div>
     </div>
 
-    <div style="text-align:center;font-size:12px;color:#8A6A50;font-weight:600;margin-top:20px;padding-top:10px;border-top:1px dashed #FFD8B2;" id="appVersionBar"><span id="appVerLabel">版本 12.26（一般預約版）</span></div>
+    <div style="text-align:center;font-size:12px;color:#8A6A50;font-weight:600;margin-top:20px;padding-top:10px;border-top:1px dashed #FFD8B2;" id="appVersionBar"><span id="appVerLabel">版本 12.27（一般預約版）</span></div>
     <div class="divider"></div>
     <div id="pwdPanel" class="my-overlay hidden">
       <div class="my-card">
@@ -2618,7 +2618,7 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
     applyLang(CUR_LANG);
   }
 
-  const APP_VERSION='12.26';
+  const APP_VERSION='12.27';
   function cleanNtfyTopic(v){
     return String(v||'').trim()
       .replace(/^https?:\/\/[^/]+\//i,'')
@@ -4289,6 +4289,10 @@ body.dark #stepStub{background:#171B21;border-color:#2F353D;color:#FFB27F}
           recordHtml({date:date,time:time,name:name,email:email,gender:gender,service:service,voucherCode:submitVoucherCode,phone:phone})+
           (isV20?'<p style="color:#1F6FEB;font-weight:700;margin:8px 0 0;">優惠券：$20 優惠券</p>':'')+
           '<p style="color:#28a745;font-weight:700;margin:6px 0 0;">預約成功</p>'+
+          '<div style="margin:10px 0 0;padding:10px 12px;border:2px solid #E5484D;border-radius:10px;background:#FFF1F0;">'+
+            '<p style="color:#E5484D;font-weight:800;font-size:16px;margin:0 0 6px;line-height:1.5;">⚠️ 到店必須帶同優惠券前來</p>'+
+            '<p style="color:#B42318;font-weight:700;margin:0;line-height:1.75;">如未帶優惠券，恕不能享用優惠價，需按原價收費。</p>'+
+          '</div>'+
           '<p style="color:#E5484D;font-weight:700;margin:10px 0 4px;line-height:1.7;">📸 請立即截圖這張預約記錄，到店時出示</p>'+
           '<button type="button" class="btn btn-secondary" id="backHomeBtn" style="margin-top:10px;">返回主頁</button>'+
           '<div id="backHomeConfirm"></div>';
